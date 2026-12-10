@@ -49,6 +49,10 @@ class AppTheme {
           side: const BorderSide(color: lightBorder, width: 1),
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: lightSurface,
+        surfaceTintColor: Colors.transparent,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: lightSurface,
         shape: RoundedRectangleBorder(
@@ -118,6 +122,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: darkBorder, width: 1),
         ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: darkSurface,
+        surfaceTintColor: Colors.transparent,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: darkSurface,
