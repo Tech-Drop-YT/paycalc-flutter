@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Emerald rounded badge -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M34,26 L74,26 A8,8 0 0,1 82,34 L82,74 A8,8 0 0,1 74,82 L34,82 A8,8 0 0,1 26,74 L26,34 A8,8 0 0,1 34,26 Z" />
+    <!-- Top calculator display bar -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M35,34 L73,34 A3,3 0 0,1 76,37 L76,45 A3,3 0 0,1 73,48 L35,48 A3,3 0 0,1 32,45 L32,37 A3,3 0 0,1 35,34 Z" />
+    <!-- Keypad grid dots -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M34,54 L44,54 L44,62 L34,62 Z M49,54 L59,54 L59,62 L49,62 Z M64,54 L74,54 L74,62 L64,62 Z M34,66 L44,66 L44,74 L34,74 Z M49,66 L59,66 L59,74 L49,74 Z M64,66 L74,66 L74,74 L64,74 Z" />
+</vector>
