@@ -54,6 +54,7 @@ class _Token {
 /// Pure-Dart recursive-descent mathematical expression evaluator.
 ///
 /// Supports `+`, `-`, `*`/`×`, `/`/`÷`, unary `+`/`-`, postfix `%` (`x / 100`),
+/// phone-style percentages for addition/subtraction (`200 + 10%` = `220`),
 /// nested parentheses `(...)`, scientific literals, and implicit multiplication
 /// such as `2(3+4)` or `(2)(3)`.
 class CalculatorEngine {
@@ -75,7 +76,8 @@ class CalculatorEngine {
     }
 
     try {
-      final tokens = _tokenize(trimmed, autoCloseParentheses: autoCloseParentheses);
+      final tokens =
+          _tokenize(trimmed, autoCloseParentheses: autoCloseParentheses);
       if (tokens.isEmpty) {
         return CalculationResult.error('Empty expression');
       }
@@ -167,10 +169,8 @@ class CalculatorEngine {
     String input, {
     required bool autoCloseParentheses,
   }) {
-    final sanitized = input
-        .replaceAll(',', '')
-        .replaceAll(' ', '')
-        .replaceAll('−', '-');
+    final sanitized =
+        input.replaceAll(',', '').replaceAll(' ', '').replaceAll('−', '-');
     final tokens = <_Token>[];
     var i = 0;
     var openParens = 0;
@@ -181,7 +181,8 @@ class CalculatorEngine {
       if (_isDigit(ch) || ch == '.') {
         final start = i;
         var dotCount = 0;
-        while (i < sanitized.length && (_isDigit(sanitized[i]) || sanitized[i] == '.')) {
+        while (i < sanitized.length &&
+            (_isDigit(sanitized[i]) || sanitized[i] == '.')) {
           if (sanitized[i] == '.') {
             dotCount++;
             if (dotCount > 1) {
@@ -279,6 +280,12 @@ class _Parser {
   final List<_Token> tokens;
   int _index = 0;
 
+  /// True when the factor parsed last ended with a `%` postfix.
+  bool _lastFactorPercent = false;
+
+  /// True when the term parsed last was a single percentage factor (`10%`).
+  bool _lastTermPercent = false;
+
   bool get isAtEnd => _index >= tokens.length;
 
   _Token get _current => tokens[_index];
@@ -290,7 +297,11 @@ class _Parser {
             _current.type == _TokenType.minus)) {
       final op = _current.type;
       _index++;
-      final right = _parseTerm();
+      var right = _parseTerm();
+      // Phone-style percentage: `a + b%` adds b percent of a.
+      if (_lastTermPercent) {
+        right = left * right;
+      }
       left = op == _TokenType.plus ? left + right : left - right;
     }
     return left;
@@ -298,8 +309,15 @@ class _Parser {
 
   double _parseTerm() {
     var left = _parseUnary();
+    var isPercent = _lastFactorPercent;
     while (!isAtEnd) {
       final type = _current.type;
+      if (type == _TokenType.multiply ||
+          type == _TokenType.divide ||
+          type == _TokenType.leftParen ||
+          type == _TokenType.number) {
+        isPercent = false;
+      }
       if (type == _TokenType.multiply) {
         _index++;
         left *= _parseUnary();
@@ -317,6 +335,7 @@ class _Parser {
         break;
       }
     }
+    _lastTermPercent = isPercent;
     return left;
   }
 
@@ -337,10 +356,13 @@ class _Parser {
 
   double _parsePostfix() {
     var value = _parsePrimary();
+    var percent = false;
     while (!isAtEnd && _current.type == _TokenType.percent) {
       _index++;
       value /= 100.0;
+      percent = true;
     }
+    _lastFactorPercent = percent;
     return value;
   }
 

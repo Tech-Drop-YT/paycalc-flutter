@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app_info.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Displays PayCalc version details and the offline-only privacy commitment.
@@ -41,13 +42,13 @@ class AboutPrivacyDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PayCalc',
+                  AppInfo.name,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  'Smart & Salary Calculator • v1.0.0',
+                  '${AppInfo.tagline} • v${AppInfo.version}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -57,58 +58,69 @@ class AboutPrivacyDialog extends StatelessWidget {
           ),
         ],
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppTheme.emeraldAccent.withValues(
-                alpha: isDark ? 0.14 : 0.10,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppTheme.emeraldAccent.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.verified_user_rounded,
-                  size: 18,
-                  color: theme.colorScheme.primary,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppTheme.emeraldAccent.withValues(
+                  alpha: isDark ? 0.14 : 0.10,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '100% Offline • Zero Permissions',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w700,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.emeraldAccent.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.verified_user_rounded,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '100% Offline • Zero Permissions',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'PayCalc works 100% offline. No personal data is collected, '
-            'stored on servers, or shared with third parties.',
-            style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Your theme preference and up to 30 recent calculations are stored '
-            'strictly on your device.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.4,
+            const SizedBox(height: 16),
+            Text(
+              'PayCalc works 100% offline. No personal data is collected, '
+              'stored on servers, or shared with third parties.',
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              'Your theme, currency symbol and up to 30 recent calculations are '
+              'stored only on your device. Uninstalling the app removes them.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Salary and tax results are estimates for planning only and are '
+              'not financial or tax advice.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
       actions: [
         FilledButton(

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import 'app_info.dart';
 import 'core/models/calculation_history_item.dart';
 import 'core/services/preferences_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/number_formatter.dart';
 import 'features/calculator/calculator_screen.dart';
 import 'features/calculator/widgets/history_bottom_sheet.dart';
 import 'features/discount/discount_screen.dart';
 import 'features/salary/salary_screen.dart';
-import 'shared/widgets/about_privacy_dialog.dart';
 import 'shared/widgets/floating_pill_nav_bar.dart';
+import 'shared/widgets/settings_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,9 +23,13 @@ class PayCalcApp extends StatefulWidget {
   const PayCalcApp({
     super.key,
     required this.preferencesService,
+    this.initialTab = 0,
   });
 
   final PreferencesService preferencesService;
+
+  /// Tab shown first (0 Calc, 1 Salary, 2 Discount).
+  final int initialTab;
 
   @override
   State<PayCalcApp> createState() => _PayCalcAppState();
@@ -31,32 +37,42 @@ class PayCalcApp extends StatefulWidget {
 
 class _PayCalcAppState extends State<PayCalcApp> {
   late ThemeMode _themeMode;
+  late String _currencySymbol;
 
   @override
   void initState() {
     super.initState();
     _themeMode = widget.preferencesService.getThemeMode();
+    _currencySymbol = widget.preferencesService.getCurrencySymbol();
+    NumberFormatter.currencySymbol = _currencySymbol;
   }
 
-  Future<void> _toggleTheme() async {
-    final nextMode =
-        _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    setState(() => _themeMode = nextMode);
-    await widget.preferencesService.setThemeMode(nextMode);
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    await widget.preferencesService.setThemeMode(mode);
+  }
+
+  Future<void> _setCurrency(String symbol) async {
+    NumberFormatter.currencySymbol = symbol;
+    setState(() => _currencySymbol = symbol);
+    await widget.preferencesService.setCurrencySymbol(symbol);
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'PayCalc',
+      title: AppInfo.name,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _themeMode,
       home: PayCalcHomeScreen(
         preferencesService: widget.preferencesService,
+        initialTab: widget.initialTab,
         themeMode: _themeMode,
-        onToggleTheme: _toggleTheme,
+        currencySymbol: _currencySymbol,
+        onThemeModeChanged: _setThemeMode,
+        onCurrencyChanged: _setCurrency,
       ),
     );
   }
@@ -67,20 +83,26 @@ class PayCalcHomeScreen extends StatefulWidget {
   const PayCalcHomeScreen({
     super.key,
     required this.preferencesService,
+    this.initialTab = 0,
     required this.themeMode,
-    required this.onToggleTheme,
+    required this.currencySymbol,
+    required this.onThemeModeChanged,
+    required this.onCurrencyChanged,
   });
 
   final PreferencesService preferencesService;
+  final int initialTab;
   final ThemeMode themeMode;
-  final VoidCallback onToggleTheme;
+  final String currencySymbol;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+  final ValueChanged<String> onCurrencyChanged;
 
   @override
   State<PayCalcHomeScreen> createState() => _PayCalcHomeScreenState();
 }
 
 class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
-  int _selectedIndex = 0;
+  late int _selectedIndex = widget.initialTab.clamp(0, 2);
   late List<CalculationHistoryItem> _history;
   CalculationHistoryItem? _selectedHistoryItem;
 
@@ -134,6 +156,22 @@ class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
     );
   }
 
+  void _toggleTheme(bool isDark) {
+    widget.onThemeModeChanged(isDark ? ThemeMode.light : ThemeMode.dark);
+  }
+
+  void _openSettings() {
+    SettingsSheet.show(
+      context,
+      themeMode: widget.themeMode,
+      currencySymbol: widget.currencySymbol,
+      historyCount: _history.length,
+      onThemeModeChanged: widget.onThemeModeChanged,
+      onCurrencyChanged: widget.onCurrencyChanged,
+      onClearHistory: _clearHistory,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -160,11 +198,14 @@ class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            Text(
-              'PayCalc',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+            Flexible(
+              child: Text(
+                AppInfo.name,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
           ],
@@ -183,7 +224,7 @@ class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
           ),
           IconButton(
             tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-            onPressed: widget.onToggleTheme,
+            onPressed: () => _toggleTheme(isDark),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: Icon(
@@ -193,9 +234,9 @@ class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'About & Privacy',
-            onPressed: () => AboutPrivacyDialog.show(context),
-            icon: const Icon(Icons.info_outline_rounded),
+            tooltip: 'Settings',
+            onPressed: _openSettings,
+            icon: const Icon(Icons.settings_outlined),
           ),
           const SizedBox(width: 4),
         ],
@@ -212,8 +253,8 @@ class _PayCalcHomeScreenState extends State<PayCalcHomeScreen> {
                   setState(() => _selectedHistoryItem = null);
                 },
               ),
-              const SalaryScreen(),
-              const DiscountScreen(),
+              SalaryScreen(currencySymbol: widget.currencySymbol),
+              DiscountScreen(currencySymbol: widget.currencySymbol),
             ],
           ),
           Align(

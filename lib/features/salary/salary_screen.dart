@@ -9,7 +9,10 @@ import 'widgets/pay_breakdown_bar.dart';
 
 /// Tab 2: Salary & Take-Home Pay Calculator with live conversions.
 class SalaryScreen extends StatefulWidget {
-  const SalaryScreen({super.key});
+  const SalaryScreen({super.key, this.currencySymbol = r'$'});
+
+  /// Passed in so the screen rebuilds when the currency changes.
+  final String currencySymbol;
 
   @override
   State<SalaryScreen> createState() => _SalaryScreenState();
@@ -135,28 +138,35 @@ class _SalaryScreenState extends State<SalaryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Net Take-Home Pay',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.emeraldAccent
-                                  .withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
+                          Flexible(
                             child: Text(
-                              'After ${NumberFormatter.formatCompact(breakdown.taxPercent)}% deductions',
-                              style: theme.textTheme.labelSmall?.copyWith(
+                              'Net Take-Home Pay',
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelLarge?.copyWith(
                                 color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.emeraldAccent
+                                    .withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'After ${NumberFormatter.formatCompact(breakdown.taxPercent)}% deductions',
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -224,7 +234,7 @@ class _SalaryScreenState extends State<SalaryScreen> {
                         ],
                         decoration: InputDecoration(
                           labelText: 'Base Salary (${_frequency.label})',
-                          prefixText: r'$ ',
+                          prefixText: '${NumberFormatter.currencySymbol} ',
                           suffixIcon: IconButton(
                             tooltip: 'Clear salary',
                             icon: const Icon(Icons.clear_rounded, size: 18),
@@ -240,8 +250,7 @@ class _SalaryScreenState extends State<SalaryScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: _salaryPresets.map((preset) {
-                          final selected =
-                              (baseAmount - preset).abs() < 0.001;
+                          final selected = (baseAmount - preset).abs() < 0.001;
                           return ChoiceChip(
                             label: Text(
                               NumberFormatter.formatCurrency(
@@ -373,9 +382,9 @@ class _SalaryScreenState extends State<SalaryScreen> {
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Monthly Bonus / Allowance (Optional)',
-                          prefixText: r'$ ',
+                          prefixText: '${NumberFormatter.currencySymbol} ',
                         ),
                         onChanged: (_) => setState(() {}),
                       ),

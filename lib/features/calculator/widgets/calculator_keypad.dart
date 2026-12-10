@@ -56,13 +56,6 @@ class CalculatorKeypad extends StatelessWidget {
                   onTap: onPercent,
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _ParenChip(
-                  label: '00',
-                  onTap: () => onDigitOrDot('00'),
-                ),
-              ),
             ],
           ),
         ),
@@ -165,9 +158,9 @@ class CalculatorKeypad extends StatelessWidget {
               const SizedBox(height: 10),
               _buildRow([
                 _KeySpec(
-                  label: '%',
+                  label: '00',
                   kind: KeypadButtonKind.number,
-                  onTap: onPercent,
+                  onTap: () => onDigitOrDot('00'),
                 ),
                 _KeySpec(
                   label: '0',
@@ -332,12 +325,11 @@ class _CalcButtonState extends State<_CalcButton> {
                         widget.spec.label ?? '',
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: fg,
-                          fontWeight:
-                              widget.spec.kind == KeypadButtonKind.equals ||
-                                      widget.spec.kind ==
-                                          KeypadButtonKind.operator
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                          fontWeight: widget.spec.kind ==
+                                      KeypadButtonKind.equals ||
+                                  widget.spec.kind == KeypadButtonKind.operator
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
               ),

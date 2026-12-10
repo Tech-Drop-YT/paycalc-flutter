@@ -32,4 +32,13 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
+
+    <!-- Lets the text-selection menu offer installed text-processing apps.
+         This is a package-visibility query, not a permission. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
 </manifest>

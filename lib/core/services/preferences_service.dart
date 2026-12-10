@@ -11,6 +11,7 @@ class PreferencesService {
 
   static const String _themeModeKey = 'paycalc_theme_mode';
   static const String _historyKey = 'paycalc_calc_history';
+  static const String _currencyKey = 'paycalc_currency_symbol';
   static const int maxHistoryItems = 30;
 
   static Future<PreferencesService> create() async {
@@ -22,14 +23,24 @@ class PreferencesService {
     final saved = _prefs.getString(_themeModeKey);
     return switch (saved) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
       _ => ThemeMode.dark,
     };
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    final value = mode == ThemeMode.light ? 'light' : 'dark';
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+      ThemeMode.dark => 'dark',
+    };
     await _prefs.setString(_themeModeKey, value);
+  }
+
+  String getCurrencySymbol() => _prefs.getString(_currencyKey) ?? r'$';
+
+  Future<void> setCurrencySymbol(String symbol) async {
+    await _prefs.setString(_currencyKey, symbol);
   }
 
   List<CalculationHistoryItem> getHistory() {

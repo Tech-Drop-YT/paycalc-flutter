@@ -111,9 +111,9 @@ class SalaryEngine {
     final safeBase = baseAmount.isFinite && baseAmount > 0 ? baseAmount : 0.0;
     final safeHours =
         hoursPerWeek.isFinite && hoursPerWeek > 0 ? hoursPerWeek : 0.0;
-    final safeDays = daysPerWeek.isFinite && daysPerWeek > 0 ? daysPerWeek : 0.0;
-    final safeTax =
-        taxPercent.isFinite ? taxPercent.clamp(0.0, 50.0) : 0.0;
+    final safeDays =
+        daysPerWeek.isFinite && daysPerWeek > 0 ? daysPerWeek : 0.0;
+    final safeTax = taxPercent.isFinite ? taxPercent.clamp(0.0, 50.0) : 0.0;
     final safeBonus =
         monthlyBonus.isFinite && monthlyBonus > 0 ? monthlyBonus : 0.0;
 

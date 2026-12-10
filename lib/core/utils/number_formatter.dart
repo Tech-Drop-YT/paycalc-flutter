@@ -7,10 +7,44 @@ class NumberFormatter {
   static final NumberFormat _decimalFormat =
       NumberFormat('#,##0.##########', 'en_US');
   static final NumberFormat _compactFormat = NumberFormat('#,##0.##', 'en_US');
-  static final NumberFormat _currencyTwoDecimals =
-      NumberFormat.currency(locale: 'en_US', symbol: r'$', decimalDigits: 2);
-  static final NumberFormat _currencyZeroDecimals =
-      NumberFormat.currency(locale: 'en_US', symbol: r'$', decimalDigits: 0);
+
+  /// Currency symbols offered in Settings. Display only – no conversion.
+  static const List<String> currencySymbols = [
+    r'$',
+    '€',
+    '£',
+    '₹',
+    'Rs',
+    '¥',
+    'AED',
+    'SAR',
+    '₦',
+    'R',
+    'RM',
+    '₱',
+    'Rp',
+    '₺',
+    'R\$',
+    'kr',
+    'CHF',
+    '₩',
+  ];
+
+  static String _currencySymbol = r'$';
+
+  /// Symbol used by [formatCurrency] and amount input prefixes.
+  static String get currencySymbol => _currencySymbol;
+
+  static set currencySymbol(String symbol) {
+    _currencySymbol = symbol.trim().isEmpty ? r'$' : symbol.trim();
+  }
+
+  /// Symbol prefix as shown before a number: letter codes get a space.
+  static String get currencyPrefix {
+    final s = _currencySymbol;
+    final isWord = RegExp(r'[A-Za-z]$').hasMatch(s);
+    return isWord ? '$s ' : s;
+  }
 
   /// Formats a numeric calculation result cleanly without floating-point noise.
   static String formatResult(double value) {
@@ -31,21 +65,12 @@ class NumberFormatter {
 
   /// Formats currency amounts with grouping separators.
   static String formatCurrency(double value, {int decimalDigits = 2}) {
-    if (!value.isFinite) {
-      return r'$0.00';
-    }
-    final normalized = value == 0 ? 0.0 : value;
-    if (decimalDigits == 0) {
-      return _currencyZeroDecimals.format(normalized);
-    }
-    if (decimalDigits == 2) {
-      return _currencyTwoDecimals.format(normalized);
-    }
-    return NumberFormat.currency(
-      locale: 'en_US',
-      symbol: r'$',
-      decimalDigits: decimalDigits,
-    ).format(normalized);
+    final normalized = !value.isFinite || value == 0 ? 0.0 : value;
+    final pattern =
+        decimalDigits <= 0 ? '#,##0' : '#,##0.${'0' * decimalDigits}';
+    final digits = NumberFormat(pattern, 'en_US').format(normalized.abs());
+    final sign = normalized < 0 ? '-' : '';
+    return '$sign$currencyPrefix$digits';
   }
 
   /// Formats percentages and numeric rates cleanly (up to 2 decimals).
@@ -61,8 +86,9 @@ class NumberFormatter {
     final exp = value.toStringAsExponential(6);
     final parts = exp.split('e');
     if (parts.length != 2) return exp;
-    final mantissa =
-        parts[0].replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+    final mantissa = parts[0]
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
     return '${mantissa}e${parts[1]}';
   }
 }

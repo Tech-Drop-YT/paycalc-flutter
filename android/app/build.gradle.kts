@@ -3,20 +3,21 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keystoreProperties = Properties()
+// Release signing: read android/key.properties when present, otherwise fall
+// back to the debug key so local release builds still succeed.
 val keystorePropertiesFile = rootProject.file("key.properties")
-val hasReleaseKeystore = keystorePropertiesFile.exists()
-if (hasReleaseKeystore) {
+val keystoreProperties = Properties()
+val hasReleaseKey = keystorePropertiesFile.exists()
+if (hasReleaseKey) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
 android {
-    namespace = "com.paycalc.smartcalculator"
+    namespace = "com.khandilshadsolutions.app.paycalc"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -25,13 +26,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
-        // TODO: Update applicationId to your unique reverse-domain package name before Play Console release.
-        applicationId = "com.paycalc.smartcalculator"
+        applicationId = "com.khandilshadsolutions.app.paycalc"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
@@ -39,37 +35,37 @@ android {
     }
 
     signingConfigs {
-        if (hasReleaseKeystore) {
+        if (hasReleaseKey) {
             create("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
-                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
             }
         }
     }
 
     buildTypes {
         release {
-            // Uses android/key.properties when present; falls back to debug keys so CI and local checks never fail.
-            signingConfig = if (hasReleaseKeystore) {
+            signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
+                logger.warn("PayCalc: android/key.properties not found - release build is DEBUG-SIGNED.")
                 signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
+}
 
-    packaging {
-        jniLibs {
-            useLegacyPackaging = false
-        }
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

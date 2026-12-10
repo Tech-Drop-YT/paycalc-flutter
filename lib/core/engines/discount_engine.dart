@@ -32,10 +32,10 @@ class DiscountEngine {
         originalPrice.isFinite && originalPrice > 0 ? originalPrice : 0.0;
     final safeDiscount =
         discountPercent.isFinite ? discountPercent.clamp(0.0, 100.0) : 0.0;
-    final safeAdditional = enableAdditionalDiscount &&
-            additionalDiscountPercent.isFinite
-        ? additionalDiscountPercent.clamp(0.0, 100.0)
-        : 0.0;
+    final safeAdditional =
+        enableAdditionalDiscount && additionalDiscountPercent.isFinite
+            ? additionalDiscountPercent.clamp(0.0, 100.0)
+            : 0.0;
     final safeTax =
         salesTaxPercent.isFinite ? salesTaxPercent.clamp(0.0, 100.0) : 0.0;
 

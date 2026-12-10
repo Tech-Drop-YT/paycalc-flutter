@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/engines/calculator_engine.dart';
-import '../../../core/models/calculation_history_item.dart';
-import '../../../shared/widgets/bento_card.dart';
-import 'calculator_keypad.dart';
+import '../../core/engines/calculator_engine.dart';
+import '../../core/models/calculation_history_item.dart';
+import '../../shared/widgets/bento_card.dart';
+import 'widgets/calculator_keypad.dart';
 
 /// Tab 1: Smart Calculator with live expression preview and local history.
 class CalculatorScreen extends StatefulWidget {
@@ -104,8 +104,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         if (_expression.length == 1 && op != '-') {
           return;
         }
-        _expression =
-            _expression.substring(0, _expression.length - 1) + op;
+        _expression = _expression.substring(0, _expression.length - 1) + op;
         return;
       }
 
@@ -244,7 +243,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, bottomNavClearance),
+                padding:
+                    const EdgeInsets.fromLTRB(16, 8, 16, bottomNavClearance),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -408,7 +408,8 @@ class _DisplayPanel extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.5,
                     color: expression.isEmpty
-                        ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+                        ? theme.colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.45)
                         : theme.colorScheme.onSurface,
                   ),
                 ),

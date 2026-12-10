@@ -8,7 +8,10 @@ import '../../shared/widgets/bento_card.dart';
 
 /// Tab 3: Discount & Sales Tax / VAT Calculator.
 class DiscountScreen extends StatefulWidget {
-  const DiscountScreen({super.key});
+  const DiscountScreen({super.key, this.currencySymbol = r'$'});
+
+  /// Passed in so the screen rebuilds when the currency changes.
+  final String currencySymbol;
 
   @override
   State<DiscountScreen> createState() => _DiscountScreenState();
@@ -257,7 +260,7 @@ class _DiscountScreenState extends State<DiscountScreen> {
                         ],
                         decoration: InputDecoration(
                           labelText: 'Original Price',
-                          prefixText: r'$ ',
+                          prefixText: '${NumberFormatter.currencySymbol} ',
                           suffixIcon: IconButton(
                             tooltip: 'Clear price',
                             icon: const Icon(Icons.clear_rounded, size: 18),

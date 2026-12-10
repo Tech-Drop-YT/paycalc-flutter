@@ -22,9 +22,24 @@ void main() {
 
     test('handles percentages and decimals cleanly', () {
       expect(CalculatorEngine.evaluate('50%').value, closeTo(0.5, 1e-12));
-      expect(CalculatorEngine.evaluate('200 * 15%').value, closeTo(30.0, 1e-12));
+      expect(
+          CalculatorEngine.evaluate('200 * 15%').value, closeTo(30.0, 1e-12));
       expect(CalculatorEngine.evaluate('0.1 + 0.2').formattedValue, '0.3');
       expect(CalculatorEngine.evaluate('.5 * 4').value, 2.0);
+    });
+
+    test('uses phone-style percentages for addition and subtraction', () {
+      expect(CalculatorEngine.evaluate('200 + 10%').value, closeTo(220, 1e-9));
+      expect(CalculatorEngine.evaluate('200 - 25%').value, closeTo(150, 1e-9));
+      expect(
+        CalculatorEngine.evaluate('(100 + 50%) × 2').value,
+        closeTo(300, 1e-9),
+      );
+      // Percent combined with multiplication keeps the plain x/100 meaning.
+      expect(
+          CalculatorEngine.evaluate('10 + 200 × 5%').value, closeTo(20, 1e-9));
+      expect(
+          CalculatorEngine.evaluate('50 + 10%%').value, closeTo(50.05, 1e-9));
     });
 
     test('formats large numbers without crashing', () {
